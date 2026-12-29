@@ -8,6 +8,9 @@ Variants {
   model: Quickshell.screens
 
   Scope {
-    Bar {}
+    id: scope
+    required property var modelData
+
+    Bar { screen: scope.modelData }
   }
 }
