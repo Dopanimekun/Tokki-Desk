@@ -10,7 +10,6 @@ import "components"
 
 PanelWindow {
     id: root
-
     property int fontSize: 14
 
     anchors {
@@ -65,12 +64,14 @@ PanelWindow {
 
                   property int workspaceId: modelData.id
 
+                  property bool isSpecial: workspaceId < 0
+
                   property bool isActive:
                     Hyprland.focusedWorkspace?.id === workspaceId
 
                   Text {
                     id: workspaceText
-                    text: workspaceId
+                    text: isSpecial ? "🥕" : workspaceId
                     style: Text.Outline
                     styleColor: "#FFF"
 
@@ -113,7 +114,15 @@ PanelWindow {
                     onClicked: {
                       // Hyprland.dispatch("workspace " + workspaceId)
                       // Hyprland.dispatch(`workspace ${workspace.name}`)
-                      Hyprland.dispatch('hl.dsp.focus({ workspace = ' + workspaceId + ' })')
+                      if (isSpecial) {
+                        // "special:nome" -> toggle_special("nome"); "special" -> toggle_special()
+                        const specialName = (modelData.name ?? "").replace(/^special:?/, "")
+                        Hyprland.dispatch(specialName === ""
+                          ? 'hl.dsp.workspace.toggle_special()'
+                          : 'hl.dsp.workspace.toggle_special("' + specialName + '")')
+                      } else {
+                        Hyprland.dispatch('hl.dsp.focus({ workspace = ' + workspaceId + ' })')
+                      }
                     }
                   }
                 }
